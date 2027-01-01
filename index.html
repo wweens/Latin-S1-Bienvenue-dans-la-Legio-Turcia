@@ -53,6 +53,30 @@
 @media print{.session .session-head{grid-template-columns:auto minmax(0,1fr)}}
 
 </style>
+<script id="seance-demandee">
+(() => {
+  const valeurs = new URLSearchParams(location.search).getAll('module');
+  if (valeurs.length !== 1 || !/^[1-9]\d?$/.test(valeurs[0]) || Number(valeurs[0]) > 5) return;
+  document.documentElement.dataset.seance = 's1s' + valeurs[0];
+})();
+</script>
+<style id="une-seance">
+html[data-seance] body > :not(main,.page-bg,.toast,script,style),
+html[data-seance] main > :not(#parcours),
+html[data-seance] main > #parcours > :not(.session),
+html[data-seance="s1s1"] main .session:not(#s1s1),
+html[data-seance="s1s2"] main .session:not(#s1s2),
+html[data-seance="s1s3"] main .session:not(#s1s3),
+html[data-seance="s1s4"] main .session:not(#s1s4),
+html[data-seance="s1s5"] main .session:not(#s1s5) { display:none !important }
+html[data-seance] body main {
+  width:100%; max-width:1190px; margin:0 auto; padding:clamp(6px,1.4vw,16px);
+  box-sizing:border-box;
+}
+html[data-seance] main .session { margin:0; scroll-margin-top:0; min-width:0 }
+html[data-seance] .session-head, html[data-seance] .session-body { overflow-wrap:anywhere }
+
+</style>
 </head>
 <body>
 <div class="page-bg" id="pageBg" aria-hidden="true"></div>
@@ -101,5 +125,23 @@ const checks=all('[data-done]');function progress(){const n=checks.filter(x=>x.c
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2600)}
 const searchbox=$('#searchbox');$('#searchBtn').onclick=e=>{e.preventDefault();searchbox.classList.add('open');$('#searchInput').focus()};$('#closeSearch').onclick=()=>searchbox.classList.remove('open');searchbox.onclick=e=>{if(e.target===searchbox)searchbox.classList.remove('open')};$('#searchInput').oninput=e=>{const q=e.target.value.toLowerCase().trim();$('#searchResults').innerHTML=q?all('[data-title]').filter(x=>(x.dataset.title+' '+x.textContent).toLowerCase().includes(q)).map(x=>`<a href="#${x.id}"><b>${$('h3',x)?.textContent||'Évaluations'}</b><br><small>${x.dataset.title}</small></a>`).join('')||'<p>Aucun résultat.</p>':'';all('#searchResults a').forEach(a=>a.onclick=()=>searchbox.classList.remove('open'))};
   </script>
+<script id="afficher-seance">
+(() => {
+  const id = document.documentElement.dataset.seance;
+  if (!id) return;
+  const seance = document.getElementById(id);
+  if (!seance || !seance.classList.contains('session')) {
+    delete document.documentElement.dataset.seance;
+    return;
+  }
+  // Les exercices sont maintenant initialisés. Conserver les références de progression.
+  document.querySelectorAll('main .session').forEach(s => {if (s !== seance) s.remove()});
+  const h = seance.querySelector('.session-head h2, .session-head h3');
+  if (h) {
+    document.title = h.textContent.trim() + ' · M. Weens';
+    document.querySelector('main').setAttribute('aria-label',h.textContent.trim());
+  }
+})();
+</script>
 </body>
 </html>
